@@ -38,7 +38,9 @@ button { font: inherit; font-weight: 500; letter-spacing: 0.06em; min-height: 52
   var P = __PAYLOAD__;
   var KEY = "nosce-gate";
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
+  function norm(pw) { return String(pw).trim().replace(/\s+/g, " ").toLowerCase(); }
   function open(pw) {
+    pw = norm(pw);
     var enc = new TextEncoder();
     return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (base) {
       return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(P.s), iterations: P.r, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);

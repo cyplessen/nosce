@@ -3,7 +3,8 @@
 // AES-256-GCM, key from PBKDF2-SHA256 (200,000 rounds). The password is never stored in the repo.
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
-const pw = process.env.NOSCE_PASSWORD;
+// Same normalising as the gate: case and extra spaces do not matter.
+const pw = (process.env.NOSCE_PASSWORD || "").trim().replace(/\s+/g, " ").toLowerCase();
 if (!pw) { console.error("Set NOSCE_PASSWORD"); process.exit(1); }
 const plain = fs.readFileSync(path.join(root, "build", "index.html"));
 const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), rounds = 200000;
