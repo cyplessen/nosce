@@ -5,5 +5,5 @@ window.NOSCE_CONFIG = {
   anonKey: "sb_publishable_DEEp3L4hiQoo4CLKcLpmUA_cMyj02Aw",
   consentVersion: "ff-2026-12",
   contact: "",
-  appVersion: "1797537752-e8cd"
+  appVersion: "1797538046-525c"
 };
