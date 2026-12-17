@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>nosce</title>
+<style>
+:root { --bg: #F3F0E8; --ink: #2B2925; --soft: #57534C; --mute: #6B665D; --edge: #D3CDC0; --accent: #3D5A73; --warn: #9A4A3A; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1B1A18; --ink: #E8E3D7; --soft: #B5AEA1; --mute: #8C867B; --edge: #3B3833; --accent: #93AEC6; --warn: #D39A88; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+main { max-width: 420px; margin: 0 auto; padding: 18vh 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+.mark { font-family: "Shippori Mincho", Georgia, serif; font-size: 30px; letter-spacing: 0.14em; }
+p { margin: 0; color: var(--soft); }
+label { font-size: 15px; color: var(--mute); display: grid; gap: 6px; }
+input[type=password], input[type=text] { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 3px; padding: 12px 14px; min-height: 50px; width: 100%; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--soft); }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+button { font: inherit; font-weight: 500; letter-spacing: 0.06em; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: var(--ink); color: var(--bg); cursor: pointer; align-self: flex-start; }
+.err { color: var(--warn); font-size: 15px; min-height: 1.5em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="gate" hidden>
+  <div class="mark">nosce</div>
+  <p>Private Testversion. Bitte gib das Passwort ein, das du mit dem Link bekommen hast.</p>
+  <form id="f">
+    <label>Passwort<input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
+  </form>
+  <label class="check"><input id="keep" type="checkbox" checked> Auf diesem Gerät merken</label>
+  <button type="submit" form="f">Öffnen</button>
+  <p class="err" id="err" aria-live="polite"></p>
+</main>
+<script>
+(function () {
+  var P = __PAYLOAD__;
+  var KEY = "nosce-gate";
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
+  function open(pw) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(P.s), iterations: P.r, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(P.i) }, key, b64(P.d));
+    }).then(function (buf) {
+      var html = new TextDecoder().decode(buf);
+      document.open(); document.write(html); document.close();
+    });
+  }
+  function fromHash() {
+    var m = /(?:^#|&)pw=([^&]+)/.exec(location.hash || "");
+    if (!m) { return null; }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+    return decodeURIComponent(m[1]);
+  }
+  function showGate(msg) {
+    document.getElementById("gate").hidden = false;
+    document.getElementById("err").textContent = msg || "";
+    document.getElementById("pw").focus();
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* ignore */ }
+  var first = fromHash() || saved;
+  if (first) {
+    open(first).then(function () { try { localStorage.setItem(KEY, first); } catch (e) { /* ignore */ } },
+      function () { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } showGate(""); });
+  } else { showGate(""); }
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var pw = document.getElementById("pw").value.trim();
+    var keep = document.getElementById("keep").checked;
+    open(pw).then(function () {
+      try { if (keep) { localStorage.setItem(KEY, pw); } } catch (e2) { /* ignore */ }
+    }, function () { showGate("Das Passwort stimmt nicht."); });
+  });
+})();
+</script>
+</body>
+</html>
