@@ -27,6 +27,15 @@ SITE_PATCHES = [
      "Every score comes with its likely range. Test version: with your consent, answers are saved anonymously."),
     ('nothingLeaves: "Nichts verlässt dieses Gerät"', 'nothingLeaves: "Anonym, nur mit Zustimmung"'),
     ('nothingLeaves: "Nothing leaves this device"', 'nothingLeaves: "Anonymous, only with consent"'),
+    # UX pass (2026-12-17): the trust line on home and the data page.
+    ('trustHome: "Deine Antworten bleiben auf diesem Gerät. Kein Konto, kein Server, keine Werbung."',
+     'trustHome: "Testversion: Fertige Tests werden nur mit deiner Zustimmung anonym gespeichert. Alles andere bleibt auf diesem Gerät."'),
+    ('trustHome: "Your answers stay on this device. No account, no server, no ads."',
+     'trustHome: "Test version: finished tests are saved anonymously, only with your consent. Everything else stays on this device."'),
+    ('dataLead: "Alles, was du in nosce eingibst, liegt nur in diesem Browser auf diesem Gerät. Es gibt kein Konto und keinen Server. Wenn du die Browserdaten löschst, ist auch nosce leer."',
+     'dataLead: "Deine Antworten liegen in diesem Browser. In der Testversion werden fertige Tests nur mit deiner Zustimmung anonym gespeichert; diese Kopie löschst du über „Feedback & Daten“. Hier löschst du alles auf diesem Gerät."'),
+    ('dataLead: "Everything you enter in nosce stays in this browser on this device. There is no account and no server. If you clear your browser data, nosce is empty too."',
+     'dataLead: "Your answers are kept in this browser. In the test version, finished tests are saved anonymously, only with your consent; delete that copy under \u201cFeedback & data\u201d. Here you delete everything on this device."'),
 ]
 for old, new in SITE_PATCHES:
     assert html.count(old) == 1, f"site patch anchor not found exactly once: {old[:50]}"
