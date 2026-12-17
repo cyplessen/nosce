@@ -27,12 +27,15 @@ SITE_PATCHES = [
      "Every score comes with its likely range. Test version: with your consent, answers are saved anonymously."),
     ('nothingLeaves: "Nichts verlässt dieses Gerät"', 'nothingLeaves: "Anonym, nur mit Zustimmung"'),
     ('nothingLeaves: "Nothing leaves this device"', 'nothingLeaves: "Anonymous, only with consent"'),
-    # Keyboard tips are noise on phones.
-    ('nodes.push(el("p", "small", L("keyHint")', 'nodes.push(el("p", "small key-hint", L("keyHint")'),
 ]
 for old, new in SITE_PATCHES:
     assert html.count(old) == 1, f"site patch anchor not found exactly once: {old[:50]}"
     html = html.replace(old, new)
+
+# Keyboard tips are noise on phones (one per intro: regular tests and the item bank).
+KEY_HINT = 'nodes.push(el("p", "small", L("keyHint")'
+assert html.count(KEY_HINT) >= 1, "keyHint anchor not found"
+html = html.replace(KEY_HINT, 'nodes.push(el("p", "small key-hint", L("keyHint")')
 
 # Readability for older testers (Yves, 2026-12-17): larger small text, darker grey (4.5:1+ on linen).
 READABLE_CSS = """<style id="site-readable">
